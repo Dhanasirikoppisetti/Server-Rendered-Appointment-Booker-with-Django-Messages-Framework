@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointments - Appointment Booker{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <div>
+            <h1 style="font-size: 1.5rem; font-weight: 700;">Scheduled Appointments</h1>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">
+                Manage and view your upcoming and cancelled appointments
+            </p>
+        </div>
+        <a href="/appointments/create" class="btn btn-primary">+ Schedule Appointment</a>
+    </div>
+
+    {% if appointments %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--card-border); color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase;">
+                        <th style="padding: 1rem 0.5rem;">ID</th>
+                        <th style="padding: 1rem 0.5rem;">Subject</th>
+                        <th style="padding: 1rem 0.5rem;">Date & Time</th>
+                        <th style="padding: 1rem 0.5rem;">Status</th>
+                        <th style="padding: 1rem 0.5rem; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 0.95rem;">
+                            <td style="padding: 1rem 0.5rem; color: var(--text-muted);">#{{ appt.id }}</td>
+                            <td style="padding: 1rem 0.5rem; font-weight: 600;">{{ appt.subject }}</td>
+                            <td style="padding: 1rem 0.5rem;">{{ appt.datetime|date:"Y-m-d H:i" }}</td>
+                            <td style="padding: 1rem 0.5rem;">
+                                {% if appt.status == 'Scheduled' %}
+                                    <span class="badge badge-scheduled">Scheduled</span>
+                                {% else %}
+                                    <span class="badge badge-cancelled">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1rem 0.5rem; text-align: right; display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                <a href="/appointments/{{ appt.id }}/update" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Reschedule</a>
+                                {% if appt.status != 'Cancelled' %}
+                                    <form action="/appointments/{{ appt.id }}/cancel" method="post" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Cancel</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+            <p style="font-size: 1.1rem; margin-bottom: 1rem;">No appointments scheduled yet.</p>
+            <a href="/appointments/create" class="btn btn-primary">Create First Appointment</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

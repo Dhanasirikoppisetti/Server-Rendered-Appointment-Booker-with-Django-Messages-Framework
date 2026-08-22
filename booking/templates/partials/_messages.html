@@ -1,0 +1,16 @@
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+        <span class="message-icon">
+          {% if message.tags == 'success' %}✓
+          {% elif message.tags == 'info' %}ℹ
+          {% elif message.tags == 'warning' %}⚠
+          {% elif message.tags == 'danger' %}✖
+          {% endif %}
+        </span>
+        <span class="message-text">{{ message }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}
